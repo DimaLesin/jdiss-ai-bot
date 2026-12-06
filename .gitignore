@@ -1,0 +1,4 @@
+.env
+memory_users.json
+memory.json
+__pycache__/
