@@ -11,7 +11,7 @@ llm = ChatOpenAI(
         model="qwen/qwen3.8-27b",
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1",
-    
+        max_tokens=500,
 )
 from langchain_core.tools import tool
 
