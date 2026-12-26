@@ -2,3 +2,4 @@
 memory_users.json
 memory.json
 __pycache__/
+memory.db*

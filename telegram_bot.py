@@ -7,7 +7,8 @@ from telegram.ext import Application, CommandHandler, MessageHandler, filters, C
 
 # Загружаем .env локально, на Koyeb он возьмет из настроек
 load_dotenv()
-
+from graph_agent import graph
+from langchain_core.messages import HumanMessage
 # === 1. КЛЮЧИ - ЧИТАЕМ ИЗ ОКРУЖЕНИЯ ===
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY") or os.getenv("OPENAI_API_KEY") # поддерживает оба названия
@@ -64,21 +65,16 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("😅 Эй бро, это секретная инфа! Спроси что-нибудь другое, я на все отвечу!")
         return
 
-    msgs = get_user_messages(user_id)
-    msgs.append({"role": "user", "content": user_text})
-    
-    if len(msgs) > 21:
-        msgs = [msgs[0]] + msgs[-20:]
-        all_users[str(user_id)] = msgs
-
     try:
-        r = client.chat.completions.create(model="openai/gpt-oss-20b", messages=msgs)
-        ans = r.choices[0].message.content
-        msgs.append({"role": "assistant", "content": ans})
-        save_all()
+        config = {"configurable": {"thread_id": str(user_id)}}
+        result = graph.invoke(
+            {"messages": [HumanMessage(content=user_text)]},
+            config=config
+        )
+        ans = result["messages"][-1].content
         await update.message.reply_text(ans)
     except Exception as e:
-        print(f"Ошибка Groq: {e}")
+        print(f"Ошибка графа: {e}")
         await update.message.reply_text(f"Ошибка, бро: {e}")
 
 # === 4. FLASK ЗАГЛУШКА ДЛЯ БЕСПЛАТНОГО ХОСТИНГА ===
