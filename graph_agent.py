@@ -38,8 +38,8 @@ def get_weather(city: str) -> str:
         data = json.loads(urllib.request.urlopen(url, timeout=10).read())
         c = data["current"]
         return f"{place['name']}: {c['temperature_2m']}°C, ощущается как {c['apparent_temperature']}°C, ветер {c['wind_speed_10m']} км/ч"
-    except Exception:
-        return "Не удалось получить погоду для этого города."
+    except Exception as e:
+        return f"Ошибка погоды: {e}"
 
 tools = [multiply, get_current_time, get_weather]
 llm_with_tools = llm.bind_tools(tools)
