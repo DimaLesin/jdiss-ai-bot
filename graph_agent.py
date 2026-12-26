@@ -25,8 +25,23 @@ from datetime import datetime
 def get_current_time() -> str:
     """Возвращает текущую дату и время."""
     return datetime.now().strftime("%d.%m.%Y %H:%M")
+import urllib.request, urllib.parse, json
 
-tools = [multiply, get_current_time]
+@tool
+def get_weather(city: str) -> str:
+    """Возвращает текущую погоду в указанном городе."""
+    try:
+        q = urllib.parse.quote(city)
+        geo = json.loads(urllib.request.urlopen(f"https://geocoding-api.open-meteo.com/v1/search?name={q}&count=1&language=ru", timeout=10).read())
+        place = geo["results"][0]
+        url = f"https://api.open-meteo.com/v1/forecast?latitude={place['latitude']}&longitude={place['longitude']}&current=temperature_2m,apparent_temperature,wind_speed_10m"
+        data = json.loads(urllib.request.urlopen(url, timeout=10).read())
+        c = data["current"]
+        return f"{place['name']}: {c['temperature_2m']}°C, ощущается как {c['apparent_temperature']}°C, ветер {c['wind_speed_10m']} км/ч"
+    except Exception:
+        return "Не удалось получить погоду для этого города."
+
+tools = [multiply, get_current_time, get_weather]
 llm_with_tools = llm.bind_tools(tools)
 def chatbot(state: MessagesState):
     messages = [SystemMessage(content="Ты JDiss AI из Вроцлава. Отвечай коротко и по делу.")] + state["messages"]
