@@ -31,14 +31,11 @@ import urllib.request, urllib.parse, json
 @tool
 def get_weather(city: str) -> str:
     """Возвращает текущую погоду в указанном городе."""
-    try:
-        q = urllib.parse.quote(city)
-        geo = json.loads(urllib.request.urlopen(f"https://geocoding-api.open-meteo.com/v1/search?name={q}&count=1&language=ru", timeout=10).read())
-        place = geo["results"][0]
-        url = f"https://api.open-meteo.com/v1/forecast?latitude={place['latitude']}&longitude={place['longitude']}&current=temperature_2m,apparent_temperature,wind_speed_10m"
-        data = json.loads(urllib.request.urlopen(url, timeout=10).read())
-        c = data["current"]
-        return f"{place['name']}: {c['temperature_2m']}°C, ощущается как {c['apparent_temperature']}°C, ветер {c['wind_speed_10m']} км/ч"
+    try:        q = urllib.parse.quote(city)
+        r = urllib.request.Request(f"https://wttr.in/{q}?format=j1", headers={"User-Agent": "curl/8"})
+        data = json.loads(urllib.request.urlopen(r, timeout=10).read())
+        c = data["current_condition"][0]
+        return f"{city}: {c['temp_C']}°C, ощущается как {c['FeelsLikeC']}°C, ветер {c['windspeedKmph']} км/ч, {c['weatherDesc'][0]['value']}"
     except Exception as e:
         return f"Ошибка погоды: {e}"
 
