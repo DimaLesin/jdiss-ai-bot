@@ -8,9 +8,10 @@ from langgraph.checkpoint.memory import InMemorySaver
 load_dotenv()
 
 llm = ChatOpenAI(
-        model="llama-3.1-8b-instant",
+    model="openai/gpt-oss-20b",
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1",
+        model_kwargs={"reasoning_effort": "low"},
 )
 from langchain_core.tools import tool
 
