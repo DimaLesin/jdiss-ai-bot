@@ -77,6 +77,28 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
         print(f"Ошибка графа: {e}")
         await update.message.reply_text(f"Ошибка, бро: {e}")
 
+async def voice_chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    try:
+        tg_file = await context.bot.get_file(update.message.voice.file_id)
+        audio_bytes = await tg_file.download_as_bytearray()
+        transcription = client.audio.transcriptions.create(
+            file=("voice.ogg", bytes(audio_bytes)),
+            model="whisper-large-v3-turbo",
+        )
+        user_text = transcription.text
+        await update.message.reply_text(f"🎤 Распознал: {user_text}")
+        config = {"configurable": {"thread_id": str(user_id)}}
+        result = graph.invoke(
+            {"messages": [HumanMessage(content=user_text)]},
+            config=config
+        )
+        ans = result["messages"][-1].content
+        await update.message.reply_text(ans)
+    except Exception as e:
+        print(f"Ошибка голоса: {e}")
+        await update.message.reply_text(f"Ошибка голоса, бро: {e}")
+
 # === 4. FLASK ЗАГЛУШКА ДЛЯ БЕСПЛАТНОГО ХОСТИНГА ===
 app_flask = Flask(__name__)
 @app_flask.route('/')
@@ -95,4 +117,5 @@ if __name__ == "__main__":
     app_bot = Application.builder().token(TELEGRAM_TOKEN).build()
     app_bot.add_handler(CommandHandler("start", start))
     app_bot.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat))
+    app_bot.add_handler(MessageHandler(filters.VOICE, voice_chat))
     app_bot.run_polling()
