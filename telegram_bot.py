@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+import io, re, edge_tts
 
 # Загружаем .env локально, на Koyeb он возьмет из настроек
 load_dotenv()
@@ -87,18 +88,23 @@ async def voice_chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
             model="whisper-large-v3-turbo",
         )
         user_text = transcription.text
-        await update.message.reply_text(f"🎤 Распознал: {user_text}")
         config = {"configurable": {"thread_id": str(user_id)}}
         result = graph.invoke(
             {"messages": [HumanMessage(content=user_text)]},
             config=config
         )
         ans = result["messages"][-1].content
-        await update.message.reply_text(ans)
+        clean = re.sub(r'[*_#`>]', '', ans)[:800]
+        buf = io.BytesIO()
+        async for chunk in edge_tts.Communicate(clean, "ru-RU-DmitryNeural").stream():
+            if chunk["type"] == "audio":
+                buf.write(chunk["data"])
+        buf.seek(0)
+        buf.name = "ans.mp3"
+        await update.message.reply_voice(voice=buf)
     except Exception as e:
         print(f"Ошибка голоса: {e}")
         await update.message.reply_text(f"Ошибка голоса, бро: {e}")
-
 # === 4. FLASK ЗАГЛУШКА ДЛЯ БЕСПЛАТНОГО ХОСТИНГА ===
 app_flask = Flask(__name__)
 @app_flask.route('/')
