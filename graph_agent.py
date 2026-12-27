@@ -43,7 +43,7 @@ def get_weather(city: str) -> str:
 tools = [multiply, get_current_time, get_weather]
 llm_with_tools = llm.bind_tools(tools)
 def chatbot(state: MessagesState):
-    messages = [SystemMessage(content="Ты JDiss AI из Вроцлава. Отвечай коротко и по делу.")] + state["messages"]
+    messages = [SystemMessage(content="Ты JDiss AI из Вроцлава. Отвечай коротко и по делу.Ты умеешь принимать голосовые сообщения, они приходят к тебе уже расшифрованными в текст. Никогда не говори, что не можешь слушать голосовые.")] + state["messages"]
     answer = llm_with_tools.invoke(messages)
     return {"messages": [answer]}
 
