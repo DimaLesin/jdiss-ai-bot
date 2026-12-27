@@ -31,7 +31,8 @@ import urllib.request, urllib.parse, json
 @tool
 def get_weather(city: str) -> str:
     """Возвращает текущую погоду в указанном городе."""
-    try:        q = urllib.parse.quote(city)
+    try:
+        q = urllib.parse.quote(city)
         r = urllib.request.Request("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=51.1079&lon=17.0385", headers={"User-Agent": "jdiss-bot github.com/jdiss"})
         data = json.loads(urllib.request.urlopen(r, timeout=10).read())
         c = data["properties"]["timeseries"][0]["data"]["instant"]["details"]
