@@ -32,10 +32,10 @@ import urllib.request, urllib.parse, json
 def get_weather(city: str) -> str:
     """Возвращает текущую погоду в указанном городе."""
     try:        q = urllib.parse.quote(city)
-        r = urllib.request.Request(f"https://wttr.in/{q}?format=j1", headers={"User-Agent": "curl/8"})
+        r = urllib.request.Request("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=51.1079&lon=17.0385", headers={"User-Agent": "jdiss-bot github.com/jdiss"})
         data = json.loads(urllib.request.urlopen(r, timeout=10).read())
-        c = data["current_condition"][0]
-        return f"{city}: {c['temp_C']}°C, ощущается как {c['FeelsLikeC']}°C, ветер {c['windspeedKmph']} км/ч, {c['weatherDesc'][0]['value']}"
+        c = data["properties"]["timeseries"][0]["data"]["instant"]["details"]
+        return f"{city}: {c['air_temperature']}°C, ветер {c['wind_speed']} м/с, влажность {c['relative_humidity']}%"
     except Exception as e:
         return f"Ошибка погоды: {e}"
 
